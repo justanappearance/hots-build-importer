@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HotS Build Importer: import every FanHOTS talent build into Heroes of the Storm</title>
+<meta name="description" content="Free tool that imports all FanHOTS hero talent builds into Heroes of the Storm automatically. Drop in your TalentBuilds.txt and every hero gets the builds as saved presets. No install, runs in your browser.">
+<style>
+  :root { --bg:#0d0f1a; --card:#161a2b; --text:#e8e9f0; --muted:#9aa0b8; --accent:#7b5cff; --ok:#4cd28a; --warn:#ffb648; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.55 system-ui, sans-serif; }
+  main { max-width:760px; margin:0 auto; padding:32px 20px 64px; }
+  h1 { font-size:1.9rem; line-height:1.2; margin:0 0 8px; }
+  h2 { font-size:1.15rem; margin:36px 0 10px; }
+  p, li { color:var(--muted); }
+  strong, code { color:var(--text); }
+  code { background:#232842; padding:1px 6px; border-radius:4px; font-size:.92em; overflow-wrap:anywhere; }
+  a { color:#a994ff; }
+  ol { padding-left:22px; }
+  #drop { margin-top:16px; border:2px dashed #3a4166; border-radius:12px; background:var(--card);
+          padding:36px 20px; text-align:center; cursor:pointer; transition:border-color .15s; }
+  #drop.over { border-color:var(--accent); }
+  #drop p { margin:6px 0 0; }
+  label.opt { display:flex; gap:8px; align-items:center; margin-top:12px; color:var(--muted); }
+  button { margin-top:16px; background:var(--accent); color:#fff; border:0; border-radius:8px;
+           padding:12px 20px; font-size:1rem; font-weight:600; cursor:pointer; }
+  #result { margin-top:20px; display:none; background:var(--card); border-radius:12px; padding:16px 20px; }
+  .ok { color:var(--ok); } .warn { color:var(--warn); } .err { color:#ff6b6b; }
+  footer { margin-top:48px; font-size:.85rem; color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Import every FanHOTS talent build into Heroes of the Storm</h1>
+  <p>Fills your in-game saved builds with all the hero builds from the
+    <a href="https://docs.google.com/spreadsheets/d/1kiHfe0obByIt5qBvLNeVwrKr2SLl_laTCDqbfJwI9X8/edit?gid=371114545" target="_blank" rel="noopener">FanHOTS Hero Builds sheet</a>,
+    up to three per hero, so you can pick them in game instead of alt-tabbing to a spreadsheet.
+    It runs entirely in your browser: your file never leaves your computer.</p>
+
+  <h2>How to use it</h2>
+  <ol>
+    <li><strong>Close Heroes of the Storm.</strong> The game rewrites the file while it's open and would undo the import.</li>
+    <li>Find your <code>TalentBuilds.txt</code>. On Windows paste this in File Explorer's address bar:
+      <code>%USERPROFILE%\Documents\Heroes of the Storm\Accounts</code>
+      (if Documents is backed up by OneDrive it's <code>%USERPROFILE%\OneDrive\Documents\…</code>).
+      Open the folder named with a number; the file is inside. On Mac it's usually in
+      <code>~/Library/Application Support/Blizzard/Heroes of the Storm/Accounts/</code>.</li>
+    <li><strong>Make a copy of it</strong> somewhere safe, in case you want your old builds back.</li>
+    <li>Drop the file below, then save the new <code>TalentBuilds.txt</code> over the old one.</li>
+    <li>Start the game. Each hero's talent screen now has the builds saved.</li>
+  </ol>
+
+  <div id="drop" tabindex="0" role="button" aria-label="Choose your TalentBuilds.txt">
+    <strong>Drop TalentBuilds.txt here</strong>
+    <p>or click to choose it</p>
+    <input id="file" type="file" accept=".txt,text/plain" hidden>
+  </div>
+  <label class="opt"><input id="keepOwn" type="checkbox"> Keep builds I already saved (only fill empty slots)</label>
+
+  <div id="result"></div>
+
+  <h2>Why some heroes are skipped</h2>
+  <p>Each hero's line in the file carries a check code the game creates itself, and the game
+    throws out lines with a wrong code. So this tool only fills heroes your file already lists,
+    which are the heroes you've played. Play a skipped hero once (Try Mode works), close the game,
+    and run the import again.</p>
+
+  <h2>Questions</h2>
+  <p><strong>Is this allowed?</strong> It only edits your own local settings file, the same one the
+    game writes when you save a build yourself. Nothing touches the game client or servers.</p>
+  <p><strong>The builds look old.</strong> Builds come live from the FanHOTS sheet each time you run
+    this; check its "Last Updated" column. Rerun the import whenever the sheet changes.</p>
+  <p><strong>Something went wrong.</strong> Put your backup copy back in the folder.</p>
+
+  <footer>Builds by FanHOTS. Not affiliated with Blizzard Entertainment or FanHOTS.
+    Heroes of the Storm is a trademark of Blizzard Entertainment.</footer>
+</main>
+
+<script type="module">
+import { SHEET_CSV_URL, buildsFromSheet, mergeBuilds } from "./importer.js";
+
+const drop = document.getElementById("drop");
+const input = document.getElementById("file");
+const result = document.getElementById("result");
+
+// Internal file names that players wouldn't recognise, shown with the hero's real name.
+const DISPLAY_NAME = { Crusader: "Johanna", Dryad: "Lunara", Wizard: "Li-Ming", Barbarian: "Sonya" };
+
+function show(html) { result.style.display = "block"; result.innerHTML = html; }
+
+async function importFile(file) {
+  show("Loading the latest builds from the FanHOTS sheet…");
+  try {
+    const fileText = await file.text();
+    if (!/^\w+=Build\d*\|/m.test(fileText)) {
+      show('<p class="err">That doesn\'t look like a TalentBuilds.txt. Pick the file from your Heroes of the Storm Accounts folder.</p>');
+      return;
+    }
+    const response = await fetch(SHEET_CSV_URL);
+    if (!response.ok) throw new Error(`sheet download failed (HTTP ${response.status})`);
+    const builds = buildsFromSheet(await response.text());
+    const { text, filled, missing } = mergeBuilds(fileText, builds, {
+      keepOwn: document.getElementById("keepOwn").checked,
+    });
+    const url = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
+    const skipped = missing.map(h => DISPLAY_NAME[h] ?? h).join(", ");
+    show(`<p class="ok"><strong>${filled.length} heroes</strong> filled with FanHOTS builds.</p>
+      ${missing.length ? `<p class="warn">Skipped (not played yet): ${skipped}</p>` : ""}
+      <a href="${url}" download="TalentBuilds.txt"><button>Download new TalentBuilds.txt</button></a>
+      <p>Save it over the old file (game closed), then start the game.</p>`);
+  } catch (err) {
+    console.error(err);
+    show(`<p class="err">Couldn't import: ${err.message}. Check your connection and try again.</p>`);
+  }
+}
+
+drop.addEventListener("click", () => input.click());
+drop.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") input.click(); });
+input.addEventListener("change", () => input.files[0] && importFile(input.files[0]));
+drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); });
+drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+drop.addEventListener("drop", e => {
+  e.preventDefault(); drop.classList.remove("over");
+  if (e.dataTransfer.files[0]) importFile(e.dataTransfer.files[0]);
+});
+</script>
+</body>
+</html>

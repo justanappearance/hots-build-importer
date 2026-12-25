@@ -1,0 +1,39 @@
+# HotS Build Importer
+
+Last trimmed: 2026-12-25
+
+## What it does
+A static web page that imports every build from the FanHOTS Hero Builds Google Sheet into a
+player's Heroes of the Storm `TalentBuilds.txt`, so the builds show up as saved presets in game.
+Runs entirely in the browser: the player drops in their file and downloads the merged one.
+
+## Architecture
+- The page fetches the sheet live as CSV (`gviz/tq?tqx=out:csv` sends CORS headers), parses the
+  `[T1234567,Hero]` chat links, converts them, and merges them into the dropped file.
+- No server, no build step. Intended to be hosted on GitHub Pages.
+
+## File map
+- `index.html`: the page (instructions, drop zone, result, SEO text). UI only.
+- `importer.js`: all logic, no DOM: CSV parsing, sheet name → internal name map, build encoding,
+  merge. Imported by the page and by the tests.
+- `test/importer.test.mjs`: Node tests. Run `node --test test/importer.test.mjs` (passing a
+  folder to `--test` fails on Windows).
+- `test/fixtures/`: a sheet CSV snapshot and a real TalentBuilds.txt with its check codes faked.
+
+## TalentBuilds.txt format (observed, not documented by Blizzard)
+- One line per hero: `Hero=Build1|slot1|slot2|slot3|CHECKCODE`, CRLF line endings. Empty slot is `""`.
+- A slot is 7 hex bytes, one per tier (levels 1,4,7,10,13,16,20), each a bitmask:
+  talent 1 = 01, 2 = 02, 3 = 04, 4 = 08, 5 = 10.
+- CHECKCODE: algorithm unknown. The game drops lines with a wrong code and writes its own
+  lines for heroes the player has played. So the tool only fills heroes already listed and
+  keeps their codes. Don't try to add hero lines; the game rejects them.
+- Hero names are internal IDs (Valla = DemonHunter, Lunara = Dryad, Cho and Gall are separate).
+  The map is in `importer.js`.
+
+## Gotchas
+- The game rewrites the file while running and on some events, so the player must close it first.
+- The comment that suggested this (`[T1470362,Hero]` written into the file) was wrong about the
+  format; the file uses the hex slots above.
+
+## How Mike works on it
+- Publishing is public: push or deploy only after Mike approves the content.

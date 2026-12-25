@@ -1,0 +1,2 @@
+# Fixtures must keep their exact bytes: the test checks CRLF survives the merge.
+test/fixtures/* -text
