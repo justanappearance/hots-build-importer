@@ -178,7 +178,7 @@ async function importFile(file) {
     const url = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
     const later = needSecondRun.map(h => DISPLAY_NAME[h] ?? h).join(", ");
     showResult(`<p class="big ok">✓ ${builds.size} heroes ready</p>
-      <a class="download" href="${url}" download="TalentBuilds.txt">Download</a>
+      <a class="download" href="${url}" download="TalentBuilds.txt">Download FanHOTS builds</a>
       <p class="after">Move it into the same folder and replace the old file.<br>Then start the game.</p>
       ${needSecondRun.length ? `<p class="after">${later}: start the game once, close it, and do this again.</p>` : ""}`);
   } catch (err) {
