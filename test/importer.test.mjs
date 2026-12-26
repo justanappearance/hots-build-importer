@@ -40,12 +40,6 @@ test("fills listed heroes, keeps check codes and CRLF", () => {
   assert.ok(!/^(Lunara|Johanna|Valla)=/m.test(text)); // new lines use internal names
 });
 
-test("keepOwn only fills empty slots", () => {
-  const { text } = mergeBuilds(file, builds, { keepOwn: true });
-  // Varian had one saved build; the three sheet builds fill the two empty slots.
-  assert.match(text, /^Varian=Build1\|00020202020408\|04040202020408\|04020202020408\|C0DEC0DEC0DE01$/m);
-});
-
 test("a hero with no known check code gets a placeholder and is flagged", () => {
   const sheetWithNewHero = 'x,"New Guy","[T1111111,Newguy]"\n';
   const { text, needSecondRun } = mergeBuilds(file, buildsFromSheet(sheetWithNewHero));

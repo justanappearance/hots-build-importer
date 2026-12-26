@@ -11,87 +11,123 @@
 <meta property="og:url" content="https://justanappearance.com/hots-build-importer/">
 <meta property="og:type" content="website">
 <style>
-  :root { --bg:#0d0f1a; --card:#161a2b; --text:#e8e9f0; --muted:#9aa0b8; --accent:#7b5cff; --ok:#4cd28a; --warn:#ffb648; }
+  /* Mike, 2026-12-25: "make it visually simple yet intuitive", Apple-like. One card, three
+     steps, everything else tucked into the questions at the bottom. */
+  :root { --bg:#f5f5f7; --card:#fff; --text:#1d1d1f; --muted:#6e6e73; --line:#d2d2d7;
+          --blue:#0071e3; --green:#1a9f4a; }
   * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.55 system-ui, sans-serif; }
-  main { max-width:760px; margin:0 auto; padding:32px 20px 64px; }
-  h1 { font-size:1.9rem; line-height:1.2; margin:0 0 8px; }
-  h2 { font-size:1.15rem; margin:36px 0 10px; }
-  p, li { color:var(--muted); }
-  strong, code { color:var(--text); }
-  code { background:#232842; padding:1px 6px; border-radius:4px; font-size:.92em; overflow-wrap:anywhere; }
-  a { color:#a994ff; }
-  ol { padding-left:22px; }
-  #drop { margin-top:16px; border:2px dashed #3a4166; border-radius:12px; background:var(--card);
-          padding:36px 20px; text-align:center; cursor:pointer; transition:border-color .15s; }
-  #drop.over { border-color:var(--accent); }
-  #drop p { margin:6px 0 0; }
-  label.opt { display:flex; gap:8px; align-items:center; margin-top:12px; color:var(--muted); }
-  button { margin-top:16px; background:var(--accent); color:#fff; border:0; border-radius:8px;
-           padding:12px 20px; font-size:1rem; font-weight:600; cursor:pointer; }
-  #result { margin-top:20px; display:none; background:var(--card); border-radius:12px; padding:16px 20px; }
-  .ok { color:var(--ok); } .warn { color:var(--warn); } .err { color:#ff6b6b; }
-  footer { margin-top:48px; font-size:.85rem; color:var(--muted); }
+  body { margin:0; background:var(--bg); color:var(--text);
+         font:17px/1.47 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+         -webkit-font-smoothing:antialiased; }
+  main { max-width:620px; margin:0 auto; padding:72px 20px 80px; }
+  h1 { font-size:44px; line-height:1.08; letter-spacing:-.02em; text-align:center; margin:0; font-weight:700; }
+  .sub { text-align:center; color:var(--muted); font-size:21px; margin:14px 0 44px; }
+  .card { background:var(--card); border-radius:22px; padding:8px 28px; box-shadow:0 2px 24px rgba(0,0,0,.06); }
+  .step { display:flex; gap:16px; padding:22px 0; border-bottom:1px solid #ececf0; }
+  .step:last-child { border-bottom:0; }
+  .num { flex:none; width:30px; height:30px; border-radius:50%; background:var(--text); color:#fff;
+         font-size:15px; font-weight:600; display:grid; place-items:center; margin-top:1px; }
+  .step h2 { font-size:19px; margin:0 0 4px; font-weight:600; }
+  .step p { margin:0; color:var(--muted); font-size:15px; }
+  .body { flex:1; min-width:0; }
+  button { font:inherit; cursor:pointer; border:0; border-radius:980px; }
+  .copy { margin-top:10px; background:#e8e8ed; color:var(--text); padding:7px 16px; font-size:15px; }
+  .copy.done { background:#d6f5e0; color:var(--green); }
+  .mac { margin-top:8px !important; font-size:13px !important; }
+  code { font:13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-wrap:anywhere; }
+  #drop { margin-top:12px; border:2px dashed var(--line); border-radius:16px; padding:28px 16px;
+          text-align:center; cursor:pointer; color:var(--muted); font-size:15px; transition:all .15s; }
+  #drop:hover, #drop.over { border-color:var(--blue); background:#f0f7ff; color:var(--blue); }
+  #drop strong { display:block; color:var(--text); font-size:17px; margin-bottom:2px; }
+  #result { display:none; text-align:center; padding:6px 0 4px; }
+  #result .big { font-size:19px; font-weight:600; margin:0 0 14px; }
+  #result .ok { color:var(--green); }
+  .download { display:inline-block; background:var(--blue); color:#fff; padding:12px 26px; font-size:17px;
+              text-decoration:none; border-radius:980px; }
+  .download:hover { background:#0077ed; }
+  #result .after { margin-top:14px; color:var(--muted); font-size:15px; }
+  #result .err { color:#d70015; }
+  #result .again { margin-top:12px; background:none; color:var(--blue); font-size:15px; }
+  .faq { margin-top:56px; }
+  .faq h3 { font-size:15px; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:.04em; margin:0 0 8px 4px; }
+  details { background:var(--card); border-radius:14px; padding:14px 18px; margin-bottom:8px; }
+  summary { cursor:pointer; font-weight:500; font-size:16px; }
+  details p { color:var(--muted); font-size:15px; margin:10px 0 2px; }
+  footer { margin-top:40px; text-align:center; font-size:12px; color:#86868b; }
+  a { color:var(--blue); }
+  @media (max-width:520px) { h1 { font-size:34px; } .sub { font-size:18px; } .card { padding:4px 18px; } }
 </style>
 </head>
 <body>
 <main>
-  <h1>Import all FanHOTS builds into Heroes of the Storm</h1>
-  <p>Fills your in-game saved builds with all the hero builds from the
-    <a href="https://docs.google.com/spreadsheets/d/1kiHfe0obByIt5qBvLNeVwrKr2SLl_laTCDqbfJwI9X8/edit?gid=371114545" target="_blank" rel="noopener">FanHOTS Hero Builds sheet</a>,
-    up to three per hero, so you can pick them in game instead of alt-tabbing to a spreadsheet.
-    FanHOTS is one of the few people still keeping full talent builds for every hero, and this tool
-    is made for exactly that sheet.
-    It runs entirely in your browser: your file never leaves your computer.</p>
+  <h1>All FanHOTS builds,<br>in your game.</h1>
+  <p class="sub">Every hero gets the
+    <a href="https://docs.google.com/spreadsheets/d/1kiHfe0obByIt5qBvLNeVwrKr2SLl_laTCDqbfJwI9X8/edit?gid=371114545" target="_blank" rel="noopener">FanHOTS builds</a>
+    as saved builds. Takes a minute.</p>
 
-  <h2>How to use it</h2>
-  <ol>
-    <li><strong>Close Heroes of the Storm.</strong> The game rewrites the file while it's open and would undo the import.</li>
-    <li>Find your <code>TalentBuilds.txt</code>. On Windows paste this in File Explorer's address bar:
-      <code>%USERPROFILE%\Documents\Heroes of the Storm\Accounts</code>
-      (if Documents is backed up by OneDrive it's <code>%USERPROFILE%\OneDrive\Documents\…</code>).
-      Open the folder named with a number; the file is inside. On Mac it's usually in
-      <code>~/Library/Application Support/Blizzard/Heroes of the Storm/Accounts/</code>.</li>
-    <li><strong>Make a copy of it</strong> somewhere safe, in case you want your old builds back.</li>
-    <li>Drop the file below, then save the new <code>TalentBuilds.txt</code> over the old one.</li>
-    <li>Start the game. Each hero's talent screen now has the builds saved.</li>
+  <div class="card">
+    <div class="step">
+      <div class="num">1</div>
+      <div class="body"><h2>Close Heroes of the Storm</h2></div>
+    </div>
 
-  </ol>
+    <div class="step">
+      <div class="num">2</div>
+      <div class="body">
+        <h2>Open your builds folder</h2>
+        <p>Paste this into the File Explorer address bar, then open the folder with a number in its name.</p>
+        <button class="copy" id="copyPath">Copy folder path</button>
+        <p class="mac">Mac: <code>~/Library/Application Support/Blizzard/Heroes of the Storm/Accounts</code></p>
+      </div>
+    </div>
 
-  <div id="drop" tabindex="0" role="button" aria-label="Choose your TalentBuilds.txt">
-    <strong>Drop TalentBuilds.txt here</strong>
-    <p>or click to choose it</p>
-    <input id="file" type="file" accept=".txt,text/plain" hidden>
+    <div class="step">
+      <div class="num">3</div>
+      <div class="body">
+        <h2>Drop TalentBuilds.txt here</h2>
+        <div id="drop" tabindex="0" role="button" aria-label="Choose your TalentBuilds.txt">
+          <strong>Drop the file here</strong>or click to choose it
+          <input id="file" type="file" accept=".txt,text/plain" hidden>
+        </div>
+        <div id="result" aria-live="polite"></div>
+      </div>
+    </div>
   </div>
-  <label class="opt"><input id="keepOwn" type="checkbox"> Keep builds I already saved (only fill empty slots)</label>
 
-  <div id="result"></div>
+  <section class="faq">
+    <h3>Questions</h3>
+    <details><summary>What does this do?</summary>
+      <p>It takes every build from the FanHOTS Hero Builds sheet, up to three per hero, and puts them in
+        your game's saved builds, so you pick them in the talent screen instead of alt-tabbing to a
+        spreadsheet. It always uses the sheet's latest version.</p></details>
+    <details><summary>Will I lose builds I saved myself?</summary>
+      <p>Yes, they're replaced with FanHOTS's. If you want them back later, copy your TalentBuilds.txt
+        somewhere before you replace it.</p></details>
+    <details><summary>Do I need to own the heroes?</summary>
+      <p>No. Every hero in the sheet gets builds.</p></details>
+    <details><summary>A hero's builds didn't show up</summary>
+      <p>If Blizzard reworked that hero recently, the game resets its builds once. Close the game and do
+        steps 2 and 3 again, and they'll stick.</p></details>
+    <details><summary>Is this safe?</summary>
+      <p>It only edits your own settings file, the same one the game writes when you save a build.
+        Your file never leaves your computer: everything happens in this page.</p></details>
+  </section>
 
-  <h2>A hero's builds didn't show up</h2>
-  <p>Each hero's line in the file ends in a check code tied to that hero's talents. If Blizzard has
-    reworked a hero since this tool's codes were collected, the game clears that hero's builds once and
-    writes the new code. Close the game and run the import again, and they'll stick.</p>
-
-  <h2>Questions</h2>
-  <p><strong>How do I get FanHOTS builds into the game?</strong> That's exactly what this page does:
-    one import gives every hero FanHOTS's builds as saved builds, ready in the talent picker.</p>
-  <p><strong>Do I need to own the heroes?</strong> No. Every hero in the sheet gets builds.</p>
-  <p><strong>Is this allowed?</strong> It only edits your own local settings file, the same one the
-    game writes when you save a build yourself. Nothing touches the game client or servers.</p>
-  <p><strong>The builds look old.</strong> Builds come live from the FanHOTS sheet each time you run
-    this; check its "Last Updated" column. Rerun the import whenever the sheet changes.</p>
-  <p><strong>Something went wrong.</strong> Put your backup copy back in the folder.</p>
-
-  <footer>Builds by FanHOTS. Not affiliated with Blizzard Entertainment or FanHOTS.
+  <footer>Builds by FanHOTS. Not affiliated with Blizzard Entertainment or FanHOTS.<br>
     Heroes of the Storm is a trademark of Blizzard Entertainment.</footer>
 </main>
 
 <script type="module">
 import { SHEET_CSV_URL, buildsFromSheet, mergeBuilds } from "./importer.js";
 
+// shell:Personal is Windows' real Documents folder, so this also works when OneDrive
+// has moved Documents (where %USERPROFILE%\Documents would be the wrong place).
+const WINDOWS_FOLDER = "shell:Personal\\Heroes of the Storm\\Accounts";
+
 const drop = document.getElementById("drop");
 const input = document.getElementById("file");
 const result = document.getElementById("result");
+const copyButton = document.getElementById("copyPath");
 
 // Internal file names that players wouldn't recognise, shown with the hero's real name.
 const DISPLAY_NAME = {
@@ -101,32 +137,49 @@ const DISPLAY_NAME = {
   WitchDoctor: "Nazeebo", Butcher: "The Butcher",
 };
 
-function show(html) { result.style.display = "block"; result.innerHTML = html; }
+copyButton.addEventListener("click", async () => {
+  await navigator.clipboard.writeText(WINDOWS_FOLDER);
+  copyButton.textContent = "Copied ✓";
+  copyButton.classList.add("done");
+  setTimeout(() => { copyButton.textContent = "Copy folder path"; copyButton.classList.remove("done"); }, 2000);
+});
+
+function showResult(html) {
+  drop.style.display = "none";
+  result.style.display = "block";
+  result.innerHTML = html;
+  result.querySelector(".again")?.addEventListener("click", () => {
+    result.style.display = "none";
+    drop.style.display = "";
+    input.value = "";
+  });
+}
 
 async function importFile(file) {
-  show("Loading the latest builds from the FanHOTS sheet…");
+  showResult('<p class="big">Getting the latest builds…</p>');
   try {
     const fileText = await file.text();
     if (!/^\w+=Build\d*\|/m.test(fileText)) {
-      show('<p class="err">That doesn\'t look like a TalentBuilds.txt. Pick the file from your Heroes of the Storm Accounts folder.</p>');
+      showResult(`<p class="big err">That's not TalentBuilds.txt</p>
+        <p class="after">Pick the TalentBuilds.txt file from the folder in step 2.</p>
+        <button class="again">Try again</button>`);
       return;
     }
     const response = await fetch(SHEET_CSV_URL);
     if (!response.ok) throw new Error(`sheet download failed (HTTP ${response.status})`);
     const builds = buildsFromSheet(await response.text());
-    const { text, needSecondRun } = mergeBuilds(fileText, builds, {
-      keepOwn: document.getElementById("keepOwn").checked,
-    });
+    const { text, needSecondRun } = mergeBuilds(fileText, builds);
     const url = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
-    const total = builds.size;
     const later = needSecondRun.map(h => DISPLAY_NAME[h] ?? h).join(", ");
-    show(`<p class="ok"><strong>All ${total} heroes</strong> in the sheet get FanHOTS builds.</p>
-      ${needSecondRun.length ? `<p class="warn">${later}: start the game once, close it, and import again to fill these.</p>` : ""}
-      <a href="${url}" download="TalentBuilds.txt"><button>Download new TalentBuilds.txt</button></a>
-      <p>Save it over the old file (game closed), then start the game.</p>`);
+    showResult(`<p class="big ok">✓ ${builds.size} heroes ready</p>
+      <a class="download" href="${url}" download="TalentBuilds.txt">Download</a>
+      <p class="after">Move it into the same folder and replace the old file.<br>Then start the game.</p>
+      ${needSecondRun.length ? `<p class="after">${later}: start the game once, close it, and do this again.</p>` : ""}`);
   } catch (err) {
     console.error(err);
-    show(`<p class="err">Couldn't import: ${err.message}. Check your connection and try again.</p>`);
+    showResult(`<p class="big err">Couldn't get the builds</p>
+      <p class="after">${err.message}. Check your connection.</p>
+      <button class="again">Try again</button>`);
   }
 }
 

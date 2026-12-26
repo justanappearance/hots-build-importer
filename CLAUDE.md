@@ -13,7 +13,9 @@ Runs entirely in the browser: the player drops in their file and downloads the m
 - No server, no build step. Intended to be hosted on GitHub Pages.
 
 ## File map
-- `index.html`: the page (instructions, drop zone, result, SEO text). UI only.
+- `index.html`: the page: three steps in one card (close game, copy folder path, drop file),
+  result with a Download button, collapsed FAQ. UI only. Keep it minimal (Mike, 2026-12-25:
+  "only show what's necessary"); no options.
 - `importer.js`: all logic, no DOM: CSV parsing, sheet name → internal name map, build encoding,
   merge. Imported by the page and by the tests.
 - `test/importer.test.mjs`: Node tests. Run `node --test test/importer.test.mjs` (passing a

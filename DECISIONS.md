@@ -36,5 +36,19 @@
 - Mike, 2026-12-25: FanHOTS is about the only person still keeping full talent builds, so the
   page says it imports FanHOTS builds specifically rather than being a generic build importer.
 
-## 2026-12-25: Default replaces all three slots; an option keeps the player's own builds
-- Why: most players want the sheet's builds; the option protects people who saved their own.
+## 2026-12-25: Always replace all three slots; no "keep my builds" option
+- Decision: the import always replaces each hero's three slots with FanHOTS's builds.
+- Why: Mike, 2026-12-25: the option "just shouldn't exist on this website"; the job is
+  "import all of FanHOTS's builds", and every extra control makes it harder. The FAQ says own
+  builds get replaced and how to keep a copy.
+- Rejected: a checkbox to fill only empty slots (first version).
+
+## 2026-12-25: Apple-style page: one card, three steps, everything else in collapsed questions
+- Why: Mike, 2026-12-25, sending it to his brother: "dumb it way down and only show what's
+  necessary", "visually simple yet intuitive", inspired by Apple. Steps: close the game, open
+  the folder (a Copy button gives `shell:Personal\Heroes of the Storm\Accounts`), drop the file.
+  The backup step moved into the FAQ. Collapsed <details> keep the explanations for search
+  engines without showing them.
+- Why shell:Personal: it is Windows' real Documents folder, so it works when OneDrive has moved
+  Documents (Mike's PC: it resolves to OneDrive\Documents\Heroes of the Storm\Accounts).
+  %USERPROFILE%\Documents would be wrong there.

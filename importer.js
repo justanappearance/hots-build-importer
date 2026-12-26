@@ -119,7 +119,7 @@ export function encodeBuild(digits) {
  * the game gives it a real code on its next start but empties its builds, so those
  * (returned as needSecondRun) are filled by importing again.
  */
-export function mergeBuilds(fileText, builds, { keepOwn = false } = {}) {
+export function mergeBuilds(fileText, builds) {
   const newline = fileText.includes("\r\n") ? "\r\n" : "\n";
   const filled = [], seen = new Set();
   const lines = fileText.split(/\r?\n/).map(line => {
@@ -130,16 +130,7 @@ export function mergeBuilds(fileText, builds, { keepOwn = false } = {}) {
     const picks = builds.get(hero);
     if (!picks || parts.length !== 5) return line;
     const sheetSlots = picks.slice(0, SLOTS_PER_HERO).map(p => encodeBuild(p.digits));
-    if (keepOwn) {
-      // Fill only empty slots, skipping builds the player already has saved.
-      for (const slot of sheetSlots) {
-        if (parts.slice(1, 4).includes(slot)) continue;
-        const empty = parts.findIndex((p, i) => i >= 1 && i <= 3 && p === '""');
-        if (empty !== -1) parts[empty] = slot;
-      }
-    } else {
-      for (let i = 0; i < SLOTS_PER_HERO; i++) parts[1 + i] = sheetSlots[i] ?? '""';
-    }
+    for (let i = 0; i < SLOTS_PER_HERO; i++) parts[1 + i] = sheetSlots[i] ?? '""';
     filled.push(hero);
     return `${hero}=${parts.join("|")}`;
   });
