@@ -16,16 +16,21 @@
   allows cross-origin requests (checked with an Origin header and in headless Edge).
 - Rejected: a copy of the builds in the repo, which goes stale and copies FanHOTS's data.
 
-## 2026-12-25: Add missing heroes with a placeholder code; player runs the import twice
-- Decision: heroes the file doesn't list get a line with code 00000000000000 and their builds.
-  The page tells the player to start the game once, close it, and import again.
-- Why: on Mike's account, 26 lines added this way came back from the game with real codes and
-  empty builds; the second import then filled them (Kael'thas, filled this way, showed his
-  build in game). Mike, 2026-12-25: the
-  earlier "unplayed heroes get skipped" explanation was wrong; the real misses were wrong
-  internal names (Lunara = Dryad, Kaelthas).
-- Rejected: skipping missing heroes (an earlier version of this tool), which left them empty for
-  no reason. Johanna ("Crusader") is still being confirmed.
+## 2026-12-25: Ship a table of per-hero check codes, so one import fills every hero
+- Decision: `CHECK_CODES` in importer.js holds each hero's check code. Heroes missing from a
+  player's file get a new line with that code; existing lines keep their own.
+- Why: the code is the same for every player and doesn't change with the builds. A public
+  TalentBuilds.txt (github.com/kkovalev/hots, Mar 2026) matched Mike's (Dec 2026) on 85 of 90
+  heroes; the 4 differing (Arthas, Abathur, Chen, Mal'Ganis) were reworked in between, so the
+  code follows the talent tree. Mike's codes are used; Crusader (Johanna) and Cho come from the
+  older file.
+- Rejected: placeholder code + "run it twice" (the version before, from 26 heroes on Mike's
+  account coming back with real codes and empty builds): worked but asked every user for a
+  second run. Kept only as the fallback for a hero with no known code. Skipping missing heroes
+  (first version): wrong; Mike, 2026-12-25, pointed out the real misses were wrong internal names
+  (Lunara = Dryad, Kaelthas), not unplayed heroes.
+- When a hero is reworked: its code goes stale, the game clears that line once; update the
+  table from a fresh file the game wrote.
 
 ## 2026-12-25: The page is about FanHOTS's sheet only
 - Mike, 2026-12-25: FanHOTS is about the only person still keeping full talent builds, so the

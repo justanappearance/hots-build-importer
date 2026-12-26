@@ -3,8 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HotS Build Importer: import every FanHOTS talent build into Heroes of the Storm</title>
-<meta name="description" content="Free tool that imports all FanHOTS hero talent builds into Heroes of the Storm automatically. Drop in your TalentBuilds.txt and every hero gets the builds as saved presets. No install, runs in your browser.">
+<title>Import All FanHOTS Builds into Heroes of the Storm (Automatic)</title>
+<meta name="description" content="Import every FanHOTS talent build into Heroes of the Storm in one step. Drop in your TalentBuilds.txt and all heroes get FanHOTS's builds as saved in-game builds. Free, no install, runs in your browser.">
+<link rel="canonical" href="https://justanappearance.com/hots-build-importer/">
+<meta property="og:title" content="Import All FanHOTS Builds into Heroes of the Storm">
+<meta property="og:description" content="Every hero gets FanHOTS's talent builds as saved in-game builds, in one step.">
+<meta property="og:url" content="https://justanappearance.com/hots-build-importer/">
+<meta property="og:type" content="website">
 <style>
   :root { --bg:#0d0f1a; --card:#161a2b; --text:#e8e9f0; --muted:#9aa0b8; --accent:#7b5cff; --ok:#4cd28a; --warn:#ffb648; }
   * { box-sizing:border-box; }
@@ -31,7 +36,7 @@
 </head>
 <body>
 <main>
-  <h1>Import every FanHOTS talent build into Heroes of the Storm</h1>
+  <h1>Import all FanHOTS builds into Heroes of the Storm</h1>
   <p>Fills your in-game saved builds with all the hero builds from the
     <a href="https://docs.google.com/spreadsheets/d/1kiHfe0obByIt5qBvLNeVwrKr2SLl_laTCDqbfJwI9X8/edit?gid=371114545" target="_blank" rel="noopener">FanHOTS Hero Builds sheet</a>,
     up to three per hero, so you can pick them in game instead of alt-tabbing to a spreadsheet.
@@ -50,8 +55,7 @@
     <li><strong>Make a copy of it</strong> somewhere safe, in case you want your old builds back.</li>
     <li>Drop the file below, then save the new <code>TalentBuilds.txt</code> over the old one.</li>
     <li>Start the game. Each hero's talent screen now has the builds saved.</li>
-    <li>If the result said some heroes were <strong>new to your file</strong>: close the game again and
-      repeat steps 4 and 5 once. (See below for why.)</li>
+
   </ol>
 
   <div id="drop" tabindex="0" role="button" aria-label="Choose your TalentBuilds.txt">
@@ -63,13 +67,15 @@
 
   <div id="result"></div>
 
-  <h2>Why some heroes need a second run</h2>
-  <p>Each hero's line in the file ends in a check code that the game makes itself. Heroes already in
-    your file keep their code, so their builds work right away. For heroes your file doesn't list yet,
-    the tool adds a line with a blank code. When the game starts, it gives those heroes a real code but
-    clears their builds, so running the import a second time fills them in.</p>
+  <h2>A hero's builds didn't show up</h2>
+  <p>Each hero's line in the file ends in a check code tied to that hero's talents. If Blizzard has
+    reworked a hero since this tool's codes were collected, the game clears that hero's builds once and
+    writes the new code. Close the game and run the import again, and they'll stick.</p>
 
   <h2>Questions</h2>
+  <p><strong>How do I get FanHOTS builds into the game?</strong> That's exactly what this page does:
+    one import gives every hero FanHOTS's builds as saved builds, ready in the talent picker.</p>
+  <p><strong>Do I need to own the heroes?</strong> No. Every hero in the sheet gets builds.</p>
   <p><strong>Is this allowed?</strong> It only edits your own local settings file, the same one the
     game writes when you save a build yourself. Nothing touches the game client or servers.</p>
   <p><strong>The builds look old.</strong> Builds come live from the FanHOTS sheet each time you run
@@ -108,14 +114,14 @@ async function importFile(file) {
     const response = await fetch(SHEET_CSV_URL);
     if (!response.ok) throw new Error(`sheet download failed (HTTP ${response.status})`);
     const builds = buildsFromSheet(await response.text());
-    const { text, filled, added } = mergeBuilds(fileText, builds, {
+    const { text, needSecondRun } = mergeBuilds(fileText, builds, {
       keepOwn: document.getElementById("keepOwn").checked,
     });
     const url = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
-    const newHeroes = added.map(h => DISPLAY_NAME[h] ?? h).join(", ");
-    show(`<p class="ok"><strong>${filled.length} heroes</strong> filled with FanHOTS builds.</p>
-      ${added.length ? `<p class="warn"><strong>${added.length} heroes were new to your file</strong> (${newHeroes}).
-        After you start the game once, close it and run the import again to fill these.</p>` : ""}
+    const total = builds.size;
+    const later = needSecondRun.map(h => DISPLAY_NAME[h] ?? h).join(", ");
+    show(`<p class="ok"><strong>All ${total} heroes</strong> in the sheet get FanHOTS builds.</p>
+      ${needSecondRun.length ? `<p class="warn">${later}: start the game once, close it, and import again to fill these.</p>` : ""}
       <a href="${url}" download="TalentBuilds.txt"><button>Download new TalentBuilds.txt</button></a>
       <p>Save it over the old file (game closed), then start the game.</p>`);
   } catch (err) {

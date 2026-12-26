@@ -24,9 +24,11 @@ Runs entirely in the browser: the player drops in their file and downloads the m
 - One line per hero: `Hero=Build1|slot1|slot2|slot3|CHECKCODE`, CRLF line endings. Empty slot is `""`.
 - A slot is 7 hex bytes, one per tier (levels 1,4,7,10,13,16,20), each a bitmask:
   talent 1 = 01, 2 = 02, 3 = 04, 4 = 08, 5 = 10.
-- CHECKCODE: algorithm unknown. Existing lines keep theirs. A line with a correctly named hero
-  and code 00000000000000 gets a real code from the game on its next start, but its builds are
-  emptied, so new heroes need a second import (the page says so). Details in DECISIONS.md.
+- CHECKCODE: algorithm unknown, but it's per hero, the same for every player, and doesn't
+  change with builds (it follows the talent tree). `CHECK_CODES` in importer.js lists them; new
+  lines use it. A wrong or placeholder code makes the game rewrite the line with the right code
+  and empty builds. After a hero rework, refresh the table from a file the game just wrote.
+- The first field (`Build1`/`Build2`/`Build3`) is which saved build is selected.
 - Hero names are internal IDs (Valla = DemonHunter, Lunara = Dryad, Cho and Gall are separate).
   The map is in `importer.js`.
 
@@ -36,4 +38,6 @@ Runs entirely in the browser: the player drops in their file and downloads the m
   format; the file uses the hex slots above.
 
 ## How Mike works on it
-- Publishing is public: push or deploy only after Mike approves the content.
+- Live at https://justanappearance.com/hots-build-importer/ (GitHub Pages, repo
+  justanappearance/hots-build-importer; the github.io address redirects to the custom domain).
+  Mike approved publishing it on 2026-12-25; ask again before big content changes.
