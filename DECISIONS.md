@@ -20,7 +20,8 @@
 - Decision: heroes the file doesn't list get a line with code 00000000000000 and their builds.
   The page tells the player to start the game once, close it, and import again.
 - Why: on Mike's account, 26 lines added this way came back from the game with real codes and
-  empty builds; the second import then filled them and they worked. Mike, 2026-12-25: the
+  empty builds; the second import then filled them (Kael'thas, filled this way, showed his
+  build in game). Mike, 2026-12-25: the
   earlier "unplayed heroes get skipped" explanation was wrong; the real misses were wrong
   internal names (Lunara = Dryad, Kaelthas).
 - Rejected: skipping missing heroes (an earlier version of this tool), which left them empty for
