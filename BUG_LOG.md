@@ -10,5 +10,5 @@
 - Cause: guessed internal names. Cho was mapped to Gall (they're separate heroes), Lunara is
   "Dryad", and Kael'thas is "Kaelthas", not "KaelThas".
 - Fix: the map in `importer.js` uses names checked against a real file; tests cover Cho/Gall
-  and Lunara. Mike's own file still needs Gall's line fixed (TODO).
+  and Lunara. Mike's own file had Gall's line repaired by hand the same day.
 - Prevention: the Patterns entry above; tests for the mapping.

@@ -26,13 +26,15 @@ test("maps sheet names to internal names and keeps Cho and Gall apart", () => {
 });
 
 test("fills listed heroes, keeps check codes and CRLF", () => {
-  const { text, filled, missing } = mergeBuilds(file, builds);
+  const { text, filled, added } = mergeBuilds(file, builds);
   assert.ok(text.includes("\r\n"));
   assert.match(text, /^DemonHunter=Build1\|01040201010404\|02010201040408\|04020402020408\|C0DEC0DEC0DE01$/m);
   assert.match(text, /^Gall=Build1\|01040202010402\|""\|""\|C0DEC0DEC0DE01$/m);
   assert.ok(filled.includes("Varian"));
-  assert.ok(missing.includes("Ana")); // not listed in this older file
-  assert.match(text, /^Random=Build1\|""\|""\|""\|00000000000000$/m);
+  assert.ok(added.includes("Ana")); // not listed in this older file
+  assert.match(text, /^Ana=Build1\|01040101040401\|04020401040408\|""\|00000000000000\r\nAnduin=/m);
+  assert.match(text, /\r\nRandom=Build1\|""\|""\|""\|00000000000000\r\n$/); // still last
+  assert.ok(!/^(Lunara|Johanna|Valla)=/m.test(text)); // new lines use internal names
 });
 
 test("keepOwn only fills empty slots", () => {

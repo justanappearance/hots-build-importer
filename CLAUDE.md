@@ -24,9 +24,9 @@ Runs entirely in the browser: the player drops in their file and downloads the m
 - One line per hero: `Hero=Build1|slot1|slot2|slot3|CHECKCODE`, CRLF line endings. Empty slot is `""`.
 - A slot is 7 hex bytes, one per tier (levels 1,4,7,10,13,16,20), each a bitmask:
   talent 1 = 01, 2 = 02, 3 = 04, 4 = 08, 5 = 10.
-- CHECKCODE: algorithm unknown. The game drops lines with a wrong code and writes its own
-  lines for heroes the player has played. So the tool only fills heroes already listed and
-  keeps their codes. Don't try to add hero lines; the game rejects them.
+- CHECKCODE: algorithm unknown. Existing lines keep theirs. A line with a correctly named hero
+  and code 00000000000000 gets a real code from the game on its next start, but its builds are
+  emptied, so new heroes need a second import (the page says so). Details in DECISIONS.md.
 - Hero names are internal IDs (Valla = DemonHunter, Lunara = Dryad, Cho and Gall are separate).
   The map is in `importer.js`.
 

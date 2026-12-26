@@ -35,6 +35,8 @@
   <p>Fills your in-game saved builds with all the hero builds from the
     <a href="https://docs.google.com/spreadsheets/d/1kiHfe0obByIt5qBvLNeVwrKr2SLl_laTCDqbfJwI9X8/edit?gid=371114545" target="_blank" rel="noopener">FanHOTS Hero Builds sheet</a>,
     up to three per hero, so you can pick them in game instead of alt-tabbing to a spreadsheet.
+    FanHOTS is one of the few people still keeping full talent builds for every hero, and this tool
+    is made for exactly that sheet.
     It runs entirely in your browser: your file never leaves your computer.</p>
 
   <h2>How to use it</h2>
@@ -48,6 +50,8 @@
     <li><strong>Make a copy of it</strong> somewhere safe, in case you want your old builds back.</li>
     <li>Drop the file below, then save the new <code>TalentBuilds.txt</code> over the old one.</li>
     <li>Start the game. Each hero's talent screen now has the builds saved.</li>
+    <li>If the result said some heroes were <strong>new to your file</strong>: close the game again and
+      repeat steps 4 and 5 once. (See below for why.)</li>
   </ol>
 
   <div id="drop" tabindex="0" role="button" aria-label="Choose your TalentBuilds.txt">
@@ -59,11 +63,11 @@
 
   <div id="result"></div>
 
-  <h2>Why some heroes are skipped</h2>
-  <p>Each hero's line in the file carries a check code the game creates itself, and the game
-    throws out lines with a wrong code. So this tool only fills heroes your file already lists,
-    which are the heroes you've played. Play a skipped hero once (Try Mode works), close the game,
-    and run the import again.</p>
+  <h2>Why some heroes need a second run</h2>
+  <p>Each hero's line in the file ends in a check code that the game makes itself. Heroes already in
+    your file keep their code, so their builds work right away. For heroes your file doesn't list yet,
+    the tool adds a line with a blank code. When the game starts, it gives those heroes a real code but
+    clears their builds, so running the import a second time fills them in.</p>
 
   <h2>Questions</h2>
   <p><strong>Is this allowed?</strong> It only edits your own local settings file, the same one the
@@ -84,7 +88,12 @@ const input = document.getElementById("file");
 const result = document.getElementById("result");
 
 // Internal file names that players wouldn't recognise, shown with the hero's real name.
-const DISPLAY_NAME = { Crusader: "Johanna", Dryad: "Lunara", Wizard: "Li-Ming", Barbarian: "Sonya" };
+const DISPLAY_NAME = {
+  Crusader: "Johanna", Dryad: "Lunara", Wizard: "Li-Ming", Barbarian: "Sonya", DemonHunter: "Valla",
+  Amazon: "Cassia", FaerieDragon: "Brightwing", Firebat: "Blaze", L90ETC: "E.T.C.", Medic: "Lt. Morales",
+  MeiOW: "Mei", Monk: "Kharazim", Necromancer: "Xul", NexusHunter: "Qhira", Tinker: "Gazlowe",
+  WitchDoctor: "Nazeebo", Butcher: "The Butcher",
+};
 
 function show(html) { result.style.display = "block"; result.innerHTML = html; }
 
@@ -99,13 +108,14 @@ async function importFile(file) {
     const response = await fetch(SHEET_CSV_URL);
     if (!response.ok) throw new Error(`sheet download failed (HTTP ${response.status})`);
     const builds = buildsFromSheet(await response.text());
-    const { text, filled, missing } = mergeBuilds(fileText, builds, {
+    const { text, filled, added } = mergeBuilds(fileText, builds, {
       keepOwn: document.getElementById("keepOwn").checked,
     });
     const url = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
-    const skipped = missing.map(h => DISPLAY_NAME[h] ?? h).join(", ");
+    const newHeroes = added.map(h => DISPLAY_NAME[h] ?? h).join(", ");
     show(`<p class="ok"><strong>${filled.length} heroes</strong> filled with FanHOTS builds.</p>
-      ${missing.length ? `<p class="warn">Skipped (not played yet): ${skipped}</p>` : ""}
+      ${added.length ? `<p class="warn"><strong>${added.length} heroes were new to your file</strong> (${newHeroes}).
+        After you start the game once, close it and run the import again to fill these.</p>` : ""}
       <a href="${url}" download="TalentBuilds.txt"><button>Download new TalentBuilds.txt</button></a>
       <p>Save it over the old file (game closed), then start the game.</p>`);
   } catch (err) {

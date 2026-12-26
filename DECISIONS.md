@@ -16,11 +16,19 @@
   allows cross-origin requests (checked with an Origin header and in headless Edge).
 - Rejected: a copy of the builds in the repo, which goes stale and copies FanHOTS's data.
 
-## 2026-12-25: Only fill heroes the file already lists
-- Decision: skip heroes with no line in the file and tell the player to play them once.
-- Why: each line's check code is unknown, and the game rejected lines added with a guessed
-  code (tested on Mike's account: 28 lines with a zero code were discarded).
-- Rejected: adding lines with a placeholder code.
+## 2026-12-25: Add missing heroes with a placeholder code; player runs the import twice
+- Decision: heroes the file doesn't list get a line with code 00000000000000 and their builds.
+  The page tells the player to start the game once, close it, and import again.
+- Why: on Mike's account, 26 lines added this way came back from the game with real codes and
+  empty builds; the second import then filled them and they worked. Mike, 2026-12-25: the
+  earlier "unplayed heroes get skipped" explanation was wrong; the real misses were wrong
+  internal names (Lunara = Dryad, Kaelthas).
+- Rejected: skipping missing heroes (an earlier version of this tool), which left them empty for
+  no reason. Johanna ("Crusader") is still being confirmed.
+
+## 2026-12-25: The page is about FanHOTS's sheet only
+- Mike, 2026-12-25: FanHOTS is about the only person still keeping full talent builds, so the
+  page says it imports FanHOTS builds specifically rather than being a generic build importer.
 
 ## 2026-12-25: Default replaces all three slots; an option keeps the player's own builds
 - Why: most players want the sheet's builds; the option protects people who saved their own.

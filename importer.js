@@ -22,6 +22,7 @@ const INTERNAL_NAME = {
 };
 
 const SLOTS_PER_HERO = 3; // the game keeps three saved builds per hero
+const PLACEHOLDER_CODE = "00000000000000"; // same as the game's own empty Random line
 
 /** Minimal CSV parser (quoted fields, escaped quotes); enough for a Sheets export. */
 export function parseCsv(text) {
@@ -73,9 +74,10 @@ export function encodeBuild(digits) {
 /**
  * Merge sheet builds into the file text. Line format:
  *   Hero=Build1|slot1|slot2|slot3|CHECKCODE     (empty slot is "")
- * The check code's algorithm is unknown and the game rejects lines whose code is
- * wrong, so only heroes the file already lists are filled, and their codes are
- * kept. A hero appears in the file once the player has played them.
+ * The check code's algorithm is unknown. Heroes the file already lists keep their
+ * code. Heroes it doesn't list get a line with a placeholder code: on its next start
+ * the game replaces the code with a real one but empties that line's builds (seen on
+ * a real account), so those heroes need a second import after opening the game once.
  */
 export function mergeBuilds(fileText, builds, { keepOwn = false } = {}) {
   const newline = fileText.includes("\r\n") ? "\r\n" : "\n";
@@ -101,6 +103,14 @@ export function mergeBuilds(fileText, builds, { keepOwn = false } = {}) {
     filled.push(hero);
     return `${hero}=${parts.join("|")}`;
   });
-  const missing = [...builds.keys()].filter(h => !seen.has(h)).sort();
-  return { text: lines.join(newline), filled, missing };
+  const added = [...builds.keys()].filter(h => !seen.has(h)).sort();
+  const newLines = added.map(hero => {
+    const slots = builds.get(hero).slice(0, SLOTS_PER_HERO).map(p => encodeBuild(p.digits));
+    while (slots.length < SLOTS_PER_HERO) slots.push('""');
+    return `${hero}=Build1|${slots.join("|")}|${PLACEHOLDER_CODE}`;
+  });
+  // Keep the game's own "Random" line last, as the game writes it.
+  const randomAt = lines.findIndex(l => l.startsWith("Random="));
+  lines.splice(randomAt === -1 ? lines.length : randomAt, 0, ...newLines);
+  return { text: lines.join(newline), filled, added };
 }
